@@ -1,0 +1,297 @@
+from pathlib import Path
+import zipfile, json, os, textwrap
+
+outdir=Path("/mnt/data/ders-net-ultimate")
+outdir.mkdir(exist_ok=True)
+
+index = r'''<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a35">
+<meta name="description" content="Ders Net — 5, 6, 7 ve 8. sınıflar için konu anlatımları, testler ve çalışma takibi.">
+<title>Ders Net | Öğren, çöz, ilerle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+ <a class="brand" href="#"><span class="logo">D<span>n</span></span><span><b>ders<span>net</span></b><small>ÖĞREN · ÇÖZ · İLERLE</small></span></a>
+ <nav><a href="#dersler">Dersler</a><a href="#test-merkezi">Test merkezi</a><a href="#ilerleme">İlerlemem</a><a href="#asistan">Akıllı asistan</a></nav>
+ <button class="outline" id="profileBtn">Profil oluştur</button>
+</header>
+<main>
+<section class="hero">
+ <div><div class="eyebrow">5–8. SINIFLAR İÇİN ÖĞRENME PLATFORMU</div><h1>Başarı, doğru<br><em>adımlarla</em> başlar.</h1>
+ <p>Konu özetlerini incele, etkileşimli anlatımlarla öğren, testleri çöz ve gelişimini takip et. Hepsi tek yerde.</p>
+ <div class="hero-actions"><a class="primary" href="#dersler">Derslere başla <b>→</b></a><a class="secondary" href="#test-merkezi">Test merkezini keşfet</a></div>
+ <div class="proof"><span>✓</span> Ücretsiz · Telefonda ve bilgisayarda çalışır · İlerlemen bu cihazda saklanır</div></div>
+ <div class="hero-panel"><div class="panel-head"><span>BUGÜNÜN ÇALIŞMA PLANI</span><b>✦</b></div><div class="panel-number">Küçük adımlar,<br>kalıcı öğrenme.</div><div class="meter"><i></i></div><div class="panel-foot"><span>Bir konu seç</span><span>Bir test çöz</span><span>Gelişimini gör</span></div><div class="floating">✎ <b>Öğrenme modu</b><small>Her sorudan sonra açıklama</small></div></div>
+</section>
+<section class="toolbar" id="dersler">
+ <div><div class="eyebrow">KÜTÜPHANE</div><h2>Derslerini keşfet</h2><p>Sınıfını ve dersini seç; konu kartlarından çalışmaya başla.</p></div>
+ <div class="filters"><label>Sınıf<select id="gradeSelect"><option value="5">5. Sınıf</option><option value="6">6. Sınıf</option><option value="7">7. Sınıf</option><option value="8">8. Sınıf</option></select></label><label>Ara<input id="search" placeholder="Konu ara..."></label></div>
+</section>
+<div class="subject-tabs" id="subjectTabs"></div>
+<section class="lesson-grid" id="lessonGrid"></section>
+<section class="section" id="test-merkezi"><div class="section-title"><div><div class="eyebrow">KENDİNİ DENE</div><h2>Test merkezi</h2><p>Seçtiğin sınıfın farklı derslerinden karışık sorular çöz.</p></div><button class="primary" id="mixedTest">10 soruluk denemeyi başlat →</button></div><div class="test-info"><div>🧠 <b>Karışık deneme</b><small>5 dersten soru</small></div><div>⚡ <b>Anında kontrol</b><small>Her soruda açıklama</small></div><div>📈 <b>Sonuç takibi</b><small>En iyi skorun kaydedilir</small></div></div></section>
+<section class="section progress-section" id="ilerleme"><div class="section-title"><div><div class="eyebrow">KİŞİSEL PANEL</div><h2>İlerleme durumun</h2><p>Bu tarayıcıda tamamladığın testlerin özeti.</p></div><button class="outline" id="resetProgress">İlerlemeyi sıfırla</button></div><div class="stats"><div><small>Çözülen test</small><b id="testsDone">0</b></div><div><small>Toplam doğru</small><b id="correctTotal">0</b></div><div><small>En iyi başarı</small><b id="bestScore">%0</b></div></div><div class="history" id="history">Henüz test çözmedin. Bir konu seçerek başlayabilirsin.</div></section>
+<section class="section assistant-section" id="asistan"><div class="assistant-intro"><div class="eyebrow">DERS NET YARDIMCISI</div><h2>Takıldığın yerde<br><em>birlikte düşünelim.</em></h2><p>Matematik işlemlerini adım adım açıklar. Diğer derslerde ise bu sürümde konu kütüphanesindeki bilgileri bulmana yardımcı olur.</p><div class="notice">Bu sürüm internete bağlı üretken yapay zekâ değildir. Gerçek AI için güvenli sunucu bağlantısı gerekir.</div></div><div class="chatbox"><div class="chat-head"><span class="bot-icon">✦</span><div><b>Ders Net Asistan</b><small>Tarayıcı içi yardımcı</small></div><span class="online">● Hazır</span></div><div class="messages" id="messages"><div class="bubble bot">Merhaba! Bir matematik işlemi yazabilir veya “kesirler” gibi bir konu sorabilirsin. İşlemini adım adım açıklamaya çalışırım.</div></div><form id="chatForm"><input id="chatInput" placeholder="Örn. 3/4 + 1/2 veya kesirler nedir?" autocomplete="off"><button class="primary">Gönder</button></form></div></section>
+</main>
+<footer><a class="brand" href="#"><span class="logo">D<span>n</span></span><span><b>ders<span>net</span></b><small>ÖĞREN · ÇÖZ · İLERLE</small></span></a><p>© <span id="year"></span> Ders Net. Öğrenmek için güzel bir gün.</p><small>İçerikler eğitim amaçlı hazırlanmıştır; öğretmen ve güncel müfredat kontrolüyle desteklenmelidir.</small></footer>
+<dialog id="lessonDialog"><div class="dialog-head"><div><small id="lessonMeta"></small><h2 id="lessonTitle"></h2></div><button class="x" id="closeLesson">×</button></div><div id="lessonContent"></div><div class="lesson-actions"><button class="outline" id="prevSlide">← Geri</button><span id="slideCount"></span><button class="primary" id="nextSlide">Devam →</button></div><div class="dialog-bottom"><button class="primary" id="lessonQuiz">Bu konunun testini çöz →</button></div></dialog>
+<dialog id="quizDialog"><div class="dialog-head"><div><small id="quizMeta">KONU TESTİ</small><h2 id="quizTitle">Test</h2></div><button class="x" id="closeQuiz">×</button></div><div class="quiz-progress"><span id="qCount"></span><div><i id="qBar"></i></div></div><div id="quizBody"></div><div class="feedback" id="feedback"></div><div class="quiz-actions"><button class="primary" id="checkAnswer" disabled>Cevabı kontrol et</button></div></dialog>
+<dialog id="profileDialog"><div class="dialog-head"><div><small>BU CİHAZDA PROFİL</small><h2>Çalışma profilin</h2></div><button class="x" id="closeProfile">×</button></div><form id="profileForm" class="profile-form"><label>Adın<input id="profileName" maxlength="32" required placeholder="Adını yaz"></label><label>Sınıfın<select id="profileGrade"><option>5</option><option>6</option><option>7</option><option>8</option></select></label><button class="primary">Profili kaydet</button></form><p class="fineprint">Bu bir demo profildir; gerçek hesap, parola veya çevrim içi eşitleme içermez. Bilgiler yalnızca bu tarayıcıda saklanır.</p></dialog>
+<script src="content.js"></script><script src="app.js"></script>
+</body></html>'''
+
+css = r'''*{box-sizing:border-box} :root{--navy:#111b36;--ink:#202944;--muted:#778097;--purple:#7665e8;--pale:#f3f1ff;--line:#e9ebf3;--bg:#f8f9fd;--green:#dff8ed}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:"DM Sans",sans-serif;background:#fff}a{text-decoration:none;color:inherit}button,input,select{font:inherit}.topbar{height:78px;max-width:1180px;padding:0 24px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:14px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:900;font-size:19px}.logo span{color:#a89cff}.brand b{font:800 18px Manrope;color:var(--navy)}.brand b span{color:var(--purple)}.brand small{display:block;font-size:8px;letter-spacing:1.5px;color:#9299aa;font-weight:800;margin-top:2px}.topbar nav{display:flex;gap:25px;font-size:13px;color:#69738a;font-weight:700}.topbar nav a:hover{color:var(--purple)}.outline,.primary,.secondary{border:0;border-radius:12px;padding:12px 16px;font-size:13px;font-weight:800;cursor:pointer}.outline{background:#fff;border:1px solid var(--line);color:var(--ink)}.primary{background:var(--purple);color:#fff;box-shadow:0 8px 20px #7665e82b}.primary:disabled{opacity:.45;cursor:not-allowed}.secondary{background:var(--pale);color:#6150d1}.hero{max-width:1130px;margin:45px auto 80px;padding:20px 24px;display:grid;grid-template-columns:1.1fr .9fr;gap:70px;align-items:center}.eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:900;color:#8b7ee9}.hero h1{font:800 clamp(43px,6vw,68px)/1.08 Manrope;letter-spacing:-3px;color:var(--navy);margin:22px 0}.hero h1 em,.assistant-intro h2 em{font-style:normal;color:var(--purple)}.hero p,.toolbar p,.section-title p,.assistant-intro p{font-size:15px;line-height:1.8;color:var(--muted);max-width:510px}.hero-actions{display:flex;gap:14px;margin-top:28px}.proof{font-size:11px;color:#8891a4;margin-top:27px}.proof span{color:#2eaa78;font-weight:900;margin-right:6px}.hero-panel{position:relative;background:linear-gradient(145deg,#171f40,#33366d);border-radius:28px;padding:30px;color:#fff;min-height:300px;box-shadow:0 25px 55px #171f4026}.panel-head{display:flex;justify-content:space-between;color:#b9b5f8;font-size:10px;letter-spacing:1.5px;font-weight:900}.panel-number{font:800 31px/1.2 Manrope;margin:44px 0 30px}.meter{height:8px;border-radius:10px;background:#ffffff24;overflow:hidden}.meter i{display:block;width:78%;height:100%;background:#a9f0d4;border-radius:10px}.panel-foot{display:flex;justify-content:space-between;font-size:10px;color:#c3c6dd;margin-top:14px}.floating{position:absolute;bottom:-28px;right:-22px;background:#fff;color:var(--ink);padding:14px 17px;border-radius:15px;box-shadow:0 12px 30px #101a3520;font-size:16px}.floating b{font-size:12px}.floating small{display:block;color:var(--muted);font-size:10px;margin:4px 0 0 27px}.toolbar,.section{max-width:1130px;margin:0 auto;padding:0 24px}.toolbar{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}.toolbar h2,.section h2{font:800 32px Manrope;color:var(--navy);margin:9px 0}.toolbar p,.section-title p{margin:0}.filters{display:flex;gap:10px}.filters label,.profile-form label{display:grid;gap:6px;font-size:11px;font-weight:800;color:#68728a}.filters select,.filters input,.profile-form input,.profile-form select{min-width:145px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}.subject-tabs{max-width:1130px;padding:0 24px;margin:0 auto 18px;display:flex;gap:8px;flex-wrap:wrap}.subject-tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 15px;font-size:12px;font-weight:800;color:#6e7890;cursor:pointer}.subject-tab.active{background:var(--navy);border-color:var(--navy);color:#fff}.lesson-grid{max-width:1130px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.lesson-card{border:1px solid var(--line);border-radius:18px;padding:21px;background:#fff;transition:.2s;display:flex;flex-direction:column;min-height:230px}.lesson-card:hover{transform:translateY(-3px);box-shadow:0 14px 35px #2029440d;border-color:#d9d4ff}.lesson-top{display:flex;justify-content:space-between;align-items:center}.lesson-icon{width:40px;height:40px;border-radius:13px;background:var(--pale);display:grid;place-items:center;color:var(--purple);font-weight:900}.tag{font-size:9px;color:#7c6be0;background:#f5f3ff;padding:6px 9px;border-radius:20px;font-weight:900}.lesson-card h3{font:800 18px Manrope;margin:17px 0 7px;color:var(--navy)}.lesson-card p{font-size:12px;line-height:1.65;color:var(--muted);margin:0 0 18px}.card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:auto}.card-bottom small{color:#929bad;font-size:10px}.card-bottom button{border:0;background:var(--pale);color:#6656d7;border-radius:9px;padding:9px 12px;font-weight:800;font-size:11px;cursor:pointer}.empty{grid-column:1/-1;padding:35px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted)}.section{margin-top:90px}.section-title{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:25px}.test-info{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.test-info>div,.stats>div{border:1px solid var(--line);border-radius:16px;padding:20px;font-size:22px}.test-info b,.test-info small{display:block}.test-info b{font-size:13px;margin:10px 0 4px}.test-info small{font-size:11px;color:var(--muted)}.progress-section{background:#fafaff;border-radius:24px;padding:30px 28px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.stats>div{background:#fff}.stats small{display:block;color:var(--muted);font-size:11px}.stats b{display:block;font:800 32px Manrope;color:var(--navy);margin-top:9px}.history{font-size:12px;color:var(--muted);padding-top:20px}.assistant-section{display:grid;grid-template-columns:.8fr 1.2fr;gap:55px;align-items:center}.assistant-intro h2{font:800 34px/1.2 Manrope;color:var(--navy);margin:13px 0}.notice{padding:13px;border-radius:12px;background:#fff8e9;color:#876a30;font-size:11px;line-height:1.6;margin-top:20px}.chatbox{border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 15px 40px #2029440a}.chat-head{display:flex;align-items:center;gap:11px;padding:16px;border-bottom:1px solid var(--line)}.bot-icon{width:35px;height:35px;border-radius:12px;background:var(--pale);display:grid;place-items:center;color:var(--purple)}.chat-head b,.chat-head small{display:block}.chat-head b{font-size:12px}.chat-head small{font-size:10px;color:var(--muted);margin-top:3px}.online{margin-left:auto;font-size:10px;color:#36a477}.messages{height:230px;overflow:auto;padding:16px;background:#fcfcff}.bubble{max-width:90%;padding:12px 14px;border-radius:13px;font-size:12px;line-height:1.65;white-space:pre-wrap;margin-bottom:10px}.bubble.bot{background:#f0efff;color:#3e3b60}.bubble.user{background:var(--navy);color:#fff;margin-left:auto}.chatbox form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.chatbox input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;outline:none}.chatbox form .primary{padding:10px 15px}footer{max-width:1130px;margin:90px auto 0;padding:25px 24px 35px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}footer p,footer>small{font-size:10px;color:var(--muted)}dialog{border:0;border-radius:22px;padding:25px;width:min(620px,calc(100% - 28px));max-height:88vh;overflow:auto;box-shadow:0 25px 80px #101a3540}dialog::backdrop{background:#101a3580;backdrop-filter:blur(4px)}.dialog-head{display:flex;justify-content:space-between;gap:15px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:20px}.dialog-head small{font-size:9px;letter-spacing:1.4px;color:var(--purple);font-weight:900}.dialog-head h2{font:800 23px Manrope;color:var(--navy);margin:7px 0 0}.x{border:0;background:#f3f4f9;width:34px;height:34px;border-radius:10px;font-size:21px;cursor:pointer}.lesson-body{font-size:13px;line-height:1.8;color:#4e5870}.lesson-body h3{font:800 16px Manrope;color:var(--navy);margin:17px 0 6px}.lesson-callout{padding:14px;border-radius:12px;background:#f3f1ff;color:#4c438c;margin:15px 0}.visual-stage{min-height:130px;border-radius:16px;background:linear-gradient(130deg,#f1efff,#e6f8f1);display:grid;place-items:center;text-align:center;padding:20px;margin:18px 0;color:#4c438c}.visual-stage strong{font:800 25px Manrope;display:block}.visual-stage small{display:block;margin-top:7px;color:#6e7890}.lesson-actions{display:flex;justify-content:space-between;align-items:center;margin-top:20px}.lesson-actions span{font-size:11px;color:var(--muted)}.dialog-bottom{border-top:1px solid var(--line);margin-top:18px;padding-top:17px;display:flex;justify-content:end}.quiz-progress{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--muted);margin-bottom:22px}.quiz-progress>div{height:6px;background:#eeeef5;border-radius:9px;flex:1;overflow:hidden}.quiz-progress i{display:block;width:0;height:100%;background:var(--purple);transition:.2s}.question{font:800 18px/1.5 Manrope;color:var(--navy);margin-bottom:18px}.answers{display:grid;gap:9px}.answer{border:1px solid var(--line);border-radius:11px;background:#fff;text-align:left;padding:13px;font-size:12px;color:var(--ink);cursor:pointer}.answer.selected{border-color:var(--purple);background:#f5f3ff}.answer.correct{border-color:#3da77a;background:#effaf5}.answer.wrong{border-color:#d66b6b;background:#fff3f3}.feedback{font-size:12px;line-height:1.7;margin-top:14px;min-height:20px;color:#3c8968}.quiz-actions{display:flex;justify-content:end;margin-top:12px}.profile-form{display:grid;gap:15px}.profile-form input,.profile-form select{width:100%}.fineprint{font-size:10px;line-height:1.6;color:var(--muted);margin-top:16px}@media(max-width:800px){.topbar{height:auto;padding:17px 20px;flex-wrap:wrap}.topbar nav{order:3;width:100%;overflow:auto;gap:18px;padding:5px 0}.hero{grid-template-columns:1fr;gap:35px;margin:20px auto 60px}.hero-panel{min-height:250px}.toolbar{align-items:start;flex-direction:column}.filters{width:100%}.filters label{flex:1}.filters select,.filters input{width:100%;min-width:0}.lesson-grid{grid-template-columns:repeat(2,1fr)}.assistant-section{grid-template-columns:1fr;gap:25px}.section-title{align-items:start;flex-direction:column}}@media(max-width:520px){.lesson-grid{grid-template-columns:1fr}.test-info,.stats{grid-template-columns:1fr}.hero h1{letter-spacing:-2px}.hero-actions{flex-wrap:wrap}.floating{right:8px}.toolbar h2,.section h2{font-size:27px}.progress-section{padding:22px 16px}.chatbox form{flex-wrap:wrap}.chatbox form input{flex-basis:100%}footer{margin-top:60px}}
+'''
+
+# create content data compactly in Python then JSON
+data={}
+subjects = {
+"Matematik":[
+("Doğal sayılar ve işlemler","Basamak değeri, işlem önceliği ve problem çözme."),
+("Kesirler ve ondalık gösterim","Kesirleri karşılaştırma, sıralama ve işlemler."),
+("Geometri ve ölçme","Açılar, çokgenler, çevre ve alan.")
+],
+"Türkçe":[
+("Sözcükte ve cümlede anlam","Gerçek, mecaz ve terim anlam; cümle yorumlama."),
+("Paragrafın yapısı ve ana düşünce","Konu, ana düşünce, yardımcı düşünce ve paragraf akışı."),
+("Dil bilgisi ve yazım","Sözcük türleri, yazım kuralları ve noktalama.")
+],
+"Fen Bilimleri":[
+("Canlılar ve yaşam","Canlıların yapısı, sistemler ve çevre ilişkileri."),
+("Madde ve enerji","Maddenin özellikleri, değişimler, kuvvet ve enerji."),
+("Dünya, evren ve teknoloji","Dünya'nın hareketleri, uzay ve bilimsel modelleme.")
+],
+"Sosyal Bilgiler":[
+("Birey, toplum ve kültür","Haklar, sorumluluklar, kültürel miras ve birlikte yaşam."),
+("Tarih ve zaman","Geçmişten günümüze olayları kronolojik değerlendirme."),
+("Coğrafya ve kaynaklar","Harita, iklim, doğal kaynaklar ve ekonomik faaliyetler.")
+],
+"İngilizce":[
+("Everyday English","Greetings, personal information and daily routines."),
+("Grammar in context","Present forms, questions, pronouns and basic structures."),
+("Vocabulary and communication","Useful vocabulary, reading and short dialogues.")
+]}
+grade_notes={
+"5":"Temel kavramları tanıma, örneklerle açıklama ve günlük yaşamla ilişki kurma.",
+"6":"Kavramlar arasında bağlantı kurma, işlem ve çıkarım becerilerini geliştirme.",
+"7":"Birden fazla adımı planlama, neden-sonuç ilişkisi kurma ve bilgiyi uygulama.",
+"8":"Kazanımları pekiştirme, yeni nesil problem çözme ve sınav stratejisi geliştirme."
+}
+# subject specific lesson body variants
+for g in range(5,9):
+    gd={}
+    for si,(sub,topics) in enumerate(subjects.items()):
+        arr=[]
+        for ti,(title,desc) in enumerate(topics):
+            key=(g,sub,ti)
+            intro=f"{g}. sınıf düzeyinde bu konuda amaç; {desc.lower()} Bu derste kavramı tanıyacak, örnek üzerinde uygulayacak ve öğrendiklerini kısa bir kontrol testiyle pekiştireceksin."
+            if sub=="Matematik":
+                detail=[
+                    "Bir problemi çözerken önce verilenleri ve isteneni belirle. İşlem sırasını takip et: parantez, çarpma-bölme, toplama-çıkarma. Sonucu tahmin ederek kontrol etmek işlem hatalarını azaltır.",
+                    "Kesirlerde pay bütünün kaç eş parçaya ayrıldığını, pay ise kaç parçanın alındığını gösterir. Paydaları eşitlemeden toplama ve çıkarma yapma. Ondalık gösterimlerle kesirler arasında dönüşüm kur.",
+                    "Geometrik şekilleri kenar, köşe ve açı özelliklerine göre sınıflandır. Çevre kenar uzunluklarının toplamıdır; alan ise şeklin kapladığı yüzeyi ölçer. Birimleri doğru yaz."
+                ][ti]
+                example=["Örnek: 24 + 6 × 3 işleminde önce 6 × 3 = 18, sonra 24 + 18 = 42 bulunur.",
+                         "Örnek: 1/4 + 2/4 = 3/4. Paydalar eşitse paylar toplanır, payda aynı kalır.",
+                         "Örnek: Kenarları 5 cm ve 3 cm olan dikdörtgenin çevresi 2 × (5+3) = 16 cm olur."][ti]
+            elif sub=="Türkçe":
+                detail=[
+                    "Bir sözcüğün anlamını cümledeki kullanımına göre belirle. Gerçek anlam temel anlamdır; mecaz anlam sözcüğün farklı bir anlam kazanmasıdır; terim anlam bir bilim, sanat veya meslek alanına özgüdür.",
+                    "Paragrafın konusu üzerinde durulan şeydir; ana düşünce yazarın asıl iletisidir. Yardımcı düşünceler ana düşünceyi destekler. Başlık seçerken paragrafın tamamını kapsamasına dikkat et.",
+                    "Yazım ve noktalama, anlamın doğru aktarılmasını sağlar. Özel adların yazımı, de/da ve ki'nin kullanımı ile nokta, virgül ve soru işaretinin görevlerini örnekler üzerinde kontrol et."
+                ][ti]
+                example=["Örnek: “Keskin bir zekâsı var.” cümlesinde keskin sözcüğü mecaz anlamda kullanılmıştır.",
+                         "Paragrafın ilk cümlesi her zaman ana düşünce olmayabilir. Bütün paragrafı okuyup ortak iletiyi bul.",
+                         "Bağlaç olan “de/da” ayrı yazılır; bulunma hâl eki olan “-de/-da” sözcüğe bitişik yazılır."][ti]
+            elif sub=="Fen Bilimleri":
+                detail=[
+                    "Canlıları ortak özelliklerine göre incele: hücresel yapı, beslenme, solunum, büyüme, üreme ve çevreye tepki. Sistemler birbiriyle etkileşim hâlinde çalışır.",
+                    "Maddenin tanecikli yapısını düşün. Isı alışverişi sıcaklık değişimine veya hâl değişimine yol açabilir. Kuvvet hareketi değiştirebilir; enerji farklı türlere dönüşebilir.",
+                    "Bilimsel modeller gerçek sistemleri anlamayı kolaylaştırır. Dünya'nın hareketleri, mevsimler ve uzay olaylarını açıklarken modelin hangi yönleri temsil ettiğini ve sınırlarını değerlendir."
+                ][ti]
+                example=["Canlıların ortak özelliklerini ezberlemek yerine her özelliğe günlük yaşamdan bir örnek ver.",
+                         "Buzun erimesi fiziksel değişimdir; yeni madde oluşmaz. Yanma ise kimyasal değişime örnektir.",
+                         "Dünya'nın kendi ekseni etrafında dönmesi gece ve gündüzün oluşmasını açıklar."][ti]
+            elif sub=="Sosyal Bilgiler":
+                detail=[
+                    "Her bireyin farklı rolleri olabilir. Haklar kişiye tanınan imkânları, sorumluluklar ise yerine getirmesi beklenen görevleri ifade eder. Toplumsal kurallar ortak yaşamı düzenler.",
+                    "Tarihî olayları incelerken zaman, yer, neden ve sonuç ilişkisini kur. Kaynakların kim tarafından ve hangi amaçla oluşturulduğunu sorgulamak güvenilir değerlendirme yapmanı sağlar.",
+                    "Haritalarda ölçek, yön ve sembolleri kullan. Doğal kaynakların bilinçli kullanılması sürdürülebilirlik için önemlidir; ekonomik faaliyetler coğrafi koşullardan etkilenir."
+                ][ti]
+                example=["Okulda öğrenci olmak bir rol; okul kurallarına uymak bu rolle ilişkili bir sorumluluktur.",
+                         "Bir olayın nedenini ve sonucunu ayrı ayrı yaz; kronolojik sırayı karıştırma.",
+                         "Haritada kuzey genellikle üst tarafta gösterilir; lejant sembollerin anlamını açıklar."][ti]
+            else:
+                detail=[
+                    "Greetings and introductions are used to start a conversation. Use polite expressions, listen carefully and answer with short, clear sentences.",
+                    "Grammar helps you build clear sentences. Pay attention to the subject and verb, word order, question forms and time expressions. Read the whole sentence before choosing a form.",
+                    "Learn new words in context. Group vocabulary by topic, use each word in a sentence and practise short dialogues to remember meaning and pronunciation."
+                ][ti]
+                example=["Example: “Hello, my name is Ece. I am twelve years old.”",
+                         "Example: “She plays tennis.” but “Does she play tennis?”",
+                         "Example: “I usually have breakfast at seven o'clock.”"]
+            # Question sets grade/subject-specific
+            qbank = {
+             "Matematik":[
+              [("36 + 8 × 4 işleminin sonucu kaçtır?",["68","176","44","72"],0,"Önce çarpma yapılır: 8 × 4 = 32. Sonra 36 + 32 = 68."),
+               ("Bir sayının 3/5'i 12 ise sayının tamamı kaçtır?",["15","20","24","30"],1,"12, bütünün 3 eş parçasına karşılık gelir. Bir parça 4, beş parça 20'dir."),
+               ("Kısa kenarı 4 cm, uzun kenarı 7 cm olan dikdörtgenin çevresi kaç cm'dir?",["11","22","28","44"],1,"Çevre = 2 × (4 + 7) = 22 cm.")],
+              [("2/3 + 1/6 işleminin sonucu nedir?",["3/9","5/6","1/2","2/9"],1,"2/3 kesrini 4/6 olarak yaz. 4/6 + 1/6 = 5/6."),
+               ("0,75 sayısının kesir karşılığı hangisidir?",["1/4","2/5","3/4","7/5"],2,"0,75 = 75/100 = 3/4."),
+               ("Bir açının ölçüsü 90° ise bu açı nasıl adlandırılır?",["Dar açı","Dik açı","Geniş açı","Doğru açı"],1,"90 derecelik açı dik açıdır.")],
+              [("5² işleminin sonucu kaçtır?",["10","15","20","25"],3,"5², 5 × 5 anlamına gelir ve sonuç 25'tir."),
+               ("-3 + 8 işleminin sonucu kaçtır?",["-11","-5","5","11"],2,"Sayı doğrusunda -3'ten sağa 8 birim ilerlersen 5'e ulaşırsın."),
+               ("Bir üçgenin iç açılarının toplamı kaç derecedir?",["90","180","270","360"],1,"Her üçgende iç açılar toplamı 180 derecedir.")],
+              [("2x + 5 = 17 denkleminde x kaçtır?",["5","6","7","11"],1,"Önce 5 çıkar: 2x=12. İkiye böl: x=6."),
+               ("√144 işleminin sonucu kaçtır?",["10","11","12","14"],2,"12 × 12 = 144 olduğundan karekök 12'dir."),
+               ("Eğimli olmayan, birbirini kesmeyen iki doğru nasıl adlandırılır?",["Dik","Paralel","Kesişen","Çakışık"],1,"Aynı düzlemde kesişmeyen doğrular paraleldir.")]
+             ],
+             "Türkçe":[
+              [("“Yüreği ağzına geldi.” ifadesi hangi anlam özelliğini taşır?",["Gerçek","Mecaz","Terim","Somut"],1,"Deyim, korku veya heyecanı anlatır; sözcükler gerçek anlamında kullanılmamıştır."),
+               ("“Yanıt” sözcüğünün eş anlamlısı hangisidir?",["Soru","Cevap","Sorun","Açıklama"],1,"Yanıt ve cevap eş anlamlıdır."),
+               ("Bir paragrafta asıl anlatılmak istenen düşünceye ne denir?",["Konu","Başlık","Ana düşünce","Örnek"],2,"Ana düşünce paragrafın temel iletisidir.")],
+              [("“Ağır” sözcüğü hangi cümlede mecaz anlamda kullanılmıştır?",["Ağır çantayı taşıdı.","Ağır bir koku yayıldı.","Ağır sözler söyledi.","Ağır kapıyı açtı."],2,"“Ağır söz” ifadesinde sözcük gerçek ağırlık bildirmez."),
+               ("Paragrafın konusunu bulmak için hangi soru sorulur?",["Yazar neyi anlatıyor?","Yazar kaç yaşında?","Metin kaç satır?","Olay nerede bitti?"],0,"Konu, metinde üzerinde durulan kavram veya olaydır."),
+               ("Aşağıdaki sözcüklerden hangisi zıt anlamlıdır?",["Mutlu-neşeli","Yanıt-cevap","Uzak-yakın","Öğrenci-talebe"],2,"Uzak ve yakın karşıt anlamlıdır.")],
+              [("“Kitap okumayı severim çünkü yeni bilgiler öğrenirim.” cümlesinde hangi anlam ilişkisi vardır?",["Karşılaştırma","Neden-sonuç","Koşul","Amaç-sonuç"],1,"“Çünkü” sözcüğü gerekçeyi, yani nedeni bildirir."),
+               ("Bir metindeki olayların oluş sırasına ne denir?",["Kronoloji","Benzetme","Tanımlama","Karşıtlık"],0,"Kronoloji olayların zaman sırasına göre verilmesidir."),
+               ("“Kalem, defter ve silgi aldım.” cümlesinde virgülün görevi nedir?",["Hitap","Eş görevli sözcükleri ayırma","Ara söz","Soru"],1,"Virgül sıralanan eş görevli sözcükleri ayırır.")],
+              [("“Bu roman, yazarın en etkileyici eseridir.” cümlesi hangi anlatımı içerir?",["Nesnel","Öznel","Tanım","Kanıt"],1,"“En etkileyici” kişisel değerlendirme içerdiği için özneldir."),
+               ("Bir düşünceyi örneklerle açıklama yöntemine ne denir?",["Örneklendirme","Karşılaştırma","Tanımlama","Benzetme"],0,"Örneklendirme, düşünceyi somut örneklerle anlaşılır kılar."),
+               ("Aşağıdakilerden hangisi fiilimsi değildir?",["Koşmak","Gülerek","Gelen","Masa"],3,"Masa isimdir; fiilden türemiş fiilimsi değildir.")]
+             ],
+             "Fen Bilimleri":[
+              [("Dünya'nın kendi ekseni etrafında dönmesi hangi olayı oluşturur?",["Mevsimler","Gece-gündüz","Bir yıl","Ay'ın evreleri"],1,"Dünya'nın günlük dönüşü gece ve gündüzü oluşturur."),
+               ("Maddenin katı hâline örnek hangisidir?",["Su buharı","Oksijen","Buz","Hava"],2,"Buz suyun katı hâlidir."),
+               ("Bitkiler kendi besinlerini hangi süreçle üretir?",["Solunum","Fotosentez","Sindirim","Boşaltım"],1,"Bitkiler ışık enerjisini kullanarak fotosentez yapar.")],
+              [("Isı alan buzun sıvı hâle geçmesine ne denir?",["Donma","Yoğuşma","Erime","Buharlaşma"],2,"Katı maddenin sıvıya dönüşmesi erimedir."),
+               ("Kuvvetin birimi hangisidir?",["Metre","Newton","Litre","Saniye"],1,"Kuvvet SI birim sisteminde Newton ile ölçülür."),
+               ("Solunum sisteminde gaz alışverişinin gerçekleştiği yapı hangisidir?",["Mide","Alveol","Böbrek","Kemik"],1,"Akciğerlerdeki alveollerde oksijen ve karbondioksit alışverişi olur.")],
+              [("Saf maddeler için aşağıdakilerden hangisi doğrudur?",["Tek tür tanecikten oluşur","Her zaman sıvıdır","Karışımla aynıdır","Ayrıştırılamaz karışımdır"],0,"Saf maddeler tek tür tanecikten oluşur."),
+               ("Işığın düzgün yüzeyden yansımasına ne denir?",["Dağınık yansıma","Düzgün yansıma","Kırılma","Soğurulma"],1,"Pürüzsüz yüzeylerde paralel ışınlar düzenli yansır."),
+               ("Hücrenin yönetim ve kalıtım merkezi hangisidir?",["Hücre zarı","Sitoplazma","Çekirdek","Mitokondri"],2,"Çekirdek hücrenin yönetim merkezidir ve DNA'yı taşır.")],
+              [("DNA'nın görevlerinden biri hangisidir?",["Enerji üretmek","Kalıtsal bilgiyi taşımak","Besin sindirmek","Kanı pompalamak"],1,"DNA, canlıların kalıtsal bilgisini taşır."),
+               ("Basit makineler için hangisi doğrudur?",["İşten kazanç sağlar","Kuvvetin yönünü veya büyüklüğünü değiştirebilir","Enerji üretir","Sürtünmeyi yok eder"],1,"Basit makineler iş kolaylığı sağlar; işten veya enerjiden kazanç sağlamaz."),
+               ("Asitlerin pH değeri genellikle kaçtan küçüktür?",["7","7'ye eşit","7'den büyük","14"],0,"Asidik çözeltilerin pH değeri 7'den küçüktür.")]
+             ],
+             "Sosyal Bilgiler":[
+              [("Aşağıdakilerden hangisi sorumluluğa örnektir?",["Eğitim hakkı","Okul kurallarına uymak","Sağlık hakkı","Düşünce özgürlüğü"],1,"Kurallara uymak bireyin yerine getirmesi gereken sorumluluktur."),
+               ("Haritalarda yön bulmaya yarayan işaret hangisidir?",["Lejant","Kuzey oku","Ölçek","Başlık"],1,"Kuzey oku haritanın yönünü gösterir."),
+               ("Kültürel mirasın korunması neden önemlidir?",["Geçmişle bağ kurmak","Doğayı tüketmek","Tarihi unutmak","Kaynakları azaltmak"],0,"Kültürel miras geçmişten gelen değerleri gelecek kuşaklara aktarır.")],
+              [("Bir olayın gerçekleşme sebebine ne denir?",["Sonuç","Neden","Kronoloji","Yorum"],1,"Neden, olayın ortaya çıkmasına yol açan etkendir."),
+               ("Türkiye'nin yönetim şekli hangisidir?",["Monarşi","Cumhuriyet","Oligarşi","Teokrasi"],1,"Türkiye Cumhuriyet ile yönetilir."),
+               ("Bir bölgede uzun yıllar görülen hava olaylarının ortalaması nedir?",["Hava durumu","İklim","Rüzgâr","Basınç"],1,"İklim uzun yıllara ait hava koşullarının ortalamasıdır.")],
+              [("Demokratik toplumlarda karar alma sürecine katılımın yolu hangisidir?",["Seçimlere katılmak","Kuralları yok saymak","Bilgi saklamak","Hakları kısıtlamak"],0,"Seçimler vatandaşların yönetime katılma yollarından biridir."),
+               ("Nüfusun dağılışını etkileyen doğal faktör hangisidir?",["Sanayi","Ulaşım","İklim","Eğitim"],2,"İklim doğal çevre koşullarından biridir ve yerleşmeyi etkiler."),
+               ("Üretim, dağıtım ve tüketim faaliyetleri hangi alanla ilgilidir?",["Ekonomi","Astronomi","Dil bilgisi","Jeoloji"],0,"Ekonomi üretim, dağıtım ve tüketim süreçlerini inceler.")],
+              [("Kuvayı Milliye birliklerinin temel amacı neydi?",["İşgallere karşı direniş","Saltanatı güçlendirmek","Yeni ticaret yolları açmak","Sanayi kurmak"],0,"Kuvayı Milliye, işgallere karşı yerel direniş hareketidir."),
+               ("Türkiye'de yasama yetkisi hangi kuruma aittir?",["TBMM","Belediye","Mahkemeler","Bakanlıklar"],0,"Yasama yetkisi Türkiye Büyük Millet Meclisine aittir."),
+               ("Bir bölgenin nüfus yoğunluğu nasıl hesaplanır?",["Nüfus / yüz ölçümü","Yüz ölçümü / sıcaklık","Doğum / ölüm","Göç / ihracat"],0,"Nüfus yoğunluğu toplam nüfusun yüz ölçümüne bölünmesiyle bulunur.")]
+             ],
+             "İngilizce":[
+              [("Choose the correct greeting for the morning.",["Good night","Good morning","Goodbye","See you"],1,"“Good morning” sabah selamlaşmasında kullanılır."),
+               ("Complete: “She ___ twelve years old.”",["am","are","is","be"],2,"He, she ve it ile “is” kullanılır."),
+               ("Which word is a school subject?",["Pencil","Science","Window","Brother"],1,"Science bir okul dersidir.")],
+              [("Choose the correct sentence.",["He go to school.","He goes to school.","He going school.","He gone school."],1,"Simple present tense üçüncü tekil şahısta fiile -s/-es gelir."),
+               ("What is the opposite of “expensive”?",["Cheap","Tall","Fast","Busy"],0,"Expensive pahalı, cheap ucuz demektir."),
+               ("Complete: “There ___ two books on the desk.”",["is","am","are","be"],2,"Çoğul isimlerle “there are” kullanılır.")],
+              [("Choose the correct comparative form of “tall”.",["taller","more tall","tallest","tall"],0,"Kısa sıfatlarda karşılaştırma için genellikle -er eklenir."),
+               ("Complete: “I have lived here ___ 2020.”",["for","since","at","on"],1,"Başlangıç yılı belirtildiği için since kullanılır."),
+               ("Which one expresses advice?",["You should rest.","I am twelve.","She can swim.","They went home."],0,"Should tavsiye bildirmek için kullanılır.")],
+              [("Choose the correct passive sentence.",["The cake made by Ali.","The cake was made by Ali.","Ali was make cake.","The cake is make."],1,"Past simple passive yapısı was/were + V3 şeklindedir."),
+               ("Complete: “If it rains, we ___ at home.”",["stay","stayed","will stay","staying"],2,"First conditional yapısında if + present, will + fiil kullanılır."),
+               ("Which word is closest to “increase”?",["Grow","Reduce","Forget","Hide"],0,"Increase artmak/artırmak; grow büyümek demektir.")]
+             ]
+            }
+            qs=[]
+            for q,a,c,ex in qbank[sub][g-5]:
+                qs.append({"q":q,"a":a,"c":c,"ex":ex})
+            # 3 lessons per subject, each with own title and detailed notes; same grade-level test bank rotated
+            arr.append({"title":title,"desc":desc,"unit":f"{sub} · {g}. sınıf","icon":["✦","Aa","⚗","◎","EN"][si],"lesson":intro+" "+detail+" "+example+" "+grade_notes[str(g)],"example":example,"questions":qs})
+        gd[sub]=arr
+    data[str(g)]=gd
+
+content_js="window.DERSNET_CONTENT = "+json.dumps(data,ensure_ascii=False,separators=(',',':'))+";\n"
+(outdir/"index.html").write_text(index,encoding="utf-8")
+(outdir/"styles.css").write_text(css,encoding="utf-8")
+(outdir/"content.js").write_text(content_js,encoding="utf-8")
+
+app = r'''const $=s=>document.querySelector(s);
+const subjects=Object.keys(DERSNET_CONTENT["5"]);
+let grade="5",subject=subjects[0],currentLesson=null,slide=0,currentQuestions=[],qIndex=0,chosen=null,checked=false,score=0,correctTotal=0;
+const storeKey="dersnet_ultimate_v1";
+function getStats(){try{return JSON.parse(localStorage.getItem(storeKey)||'{"tests":[],"profile":null}')}catch{return {tests:[],profile:null}}}
+function saveStats(s){localStorage.setItem(storeKey,JSON.stringify(s))}
+function renderTabs(){ $("#subjectTabs").innerHTML=subjects.map(s=>`<button class="subject-tab ${s===subject?'active':''}" data-subject="${s}">${s}</button>`).join("");$("#subjectTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{subject=b.dataset.subject;renderTabs();renderLessons()})}
+function renderLessons(){const q=$("#search").value.toLocaleLowerCase("tr");const lessons=DERSNET_CONTENT[grade][subject].filter(l=>(l.title+" "+l.desc).toLocaleLowerCase("tr").includes(q));$("#lessonGrid").innerHTML=lessons.map((l,i)=>`<article class="lesson-card"><div class="lesson-top"><span class="lesson-icon">${l.icon}</span><span class="tag">${grade}. SINIF</span></div><h3>${l.title}</h3><p>${l.desc}</p><div class="card-bottom"><small>3 konu başlığı · 3 soru</small><button data-index="${i}">Konuyu öğren →</button></div></article>`).join("")||'<div class="empty">Aramana uygun konu bulunamadı. Başka bir kelime dene.</div>';$("#lessonGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>openLesson(lessons[+b.dataset.index]))}
+function openLesson(l){currentLesson=l;slide=0;$("#lessonMeta").textContent=`${grade}. SINIF · ${subject.toLocaleUpperCase("tr")}`;$("#lessonTitle").textContent=l.title;renderSlide();$("#lessonDialog").showModal()}
+function slideParts(l){return [{h:"Bu derste ne öğreneceksin?",p:l.desc+" "+l.lesson,visual:"KAVRAMI TANI",sub:"Önce temel fikri anla; sonra örneğe geç."},{h:"Önemli noktalar",p:l.lesson,visual:"BİLGİYİ YAPILANDIR",sub:"Anahtar kavramları kendi cümlelerinle tekrar et."},{h:"Örnek üzerinden düşün",p:l.example,visual:"ÖRNEK",sub:"Örneği incele ve benzerini kendin çöz."},{h:"Kendini kontrol et",p:"Şimdi kısa testi çöz. Her sorudan sonra doğru cevabı ve açıklamasını göreceksin. Yanlışların öğrenme fırsatıdır; tekrar deneyebilirsin.",visual:"HAZIR MISIN?",sub:"Testte 3 soru bulunuyor."}]}
+function renderSlide(){const parts=slideParts(currentLesson),p=parts[slide];$("#lessonContent").innerHTML=`<div class="lesson-body"><h3>${p.h}</h3><p>${p.p}</p><div class="visual-stage"><div><strong>${p.visual}</strong><small>${p.sub}</small></div></div><div class="lesson-callout"><b>Çalışma ipucu:</b> Bu konuyu bitirdiğinde önemli gördüğün bir cümleyi defterine yaz ve kendi örneğini oluştur.</div></div>`;$("#slideCount").textContent=`${slide+1} / ${parts.length}`;$("#prevSlide").disabled=slide===0;$("#nextSlide").textContent=slide===parts.length-1?"Tamamla ✓":"Devam →"}
+$("#prevSlide").onclick=()=>{if(slide>0){slide--;renderSlide()}};$("#nextSlide").onclick=()=>{if(slide<3){slide++;renderSlide()}else{$("#lessonDialog").close();startQuiz(currentLesson.questions,currentLesson.title,`${grade}. sınıf · ${subject}`)}};
+$("#lessonQuiz").onclick=()=>{$("#lessonDialog").close();startQuiz(currentLesson.questions,currentLesson.title,`${grade}. sınıf · ${subject}`)};
+$("#closeLesson").onclick=()=>$("#lessonDialog").close();
+function startQuiz(questions,title,meta){currentQuestions=questions;qIndex=0;score=0;chosen=null;checked=false;$("#quizTitle").textContent=title;$("#quizMeta").textContent=meta.toLocaleUpperCase("tr")+" · KONU TESTİ";$("#quizDialog").showModal();renderQuestion()}
+function renderQuestion(){const q=currentQuestions[qIndex];chosen=null;checked=false;$("#qCount").textContent=`Soru ${qIndex+1}/${currentQuestions.length}`;$("#qBar").style.width=`${qIndex/currentQuestions.length*100}%`;$("#quizBody").innerHTML=`<div class="question">${q.q}</div><div class="answers">${q.a.map((a,i)=>`<button class="answer" data-i="${i}">${String.fromCharCode(65+i)}. ${a}</button>`).join("")}</div>`;$("#quizBody").querySelectorAll(".answer").forEach(b=>b.onclick=()=>{if(checked)return;chosen=+b.dataset.i;$("#quizBody").querySelectorAll(".answer").forEach(x=>x.classList.toggle("selected",x===b));$("#checkAnswer").disabled=false});$("#feedback").textContent="";$("#checkAnswer").disabled=true;$("#checkAnswer").textContent="Cevabı kontrol et"}
+$("#checkAnswer").onclick=()=>{if(!checked){checked=true;const q=currentQuestions[qIndex];const opts=[...$("#quizBody").querySelectorAll(".answer")];opts[q.c].classList.add("correct");if(chosen===q.c){score++;$("#feedback").textContent="Doğru! "+q.ex}else{$("#feedback").textContent="Doğru cevap: "+q.a[q.c]+". "+q.ex;opts[chosen]?.classList.add("wrong")}$("#qBar").style.width=`${(qIndex+1)/currentQuestions.length*100}%`;$("#checkAnswer").textContent=qIndex===currentQuestions.length-1?"Sonucu gör":"Sonraki soru";return}if(qIndex<currentQuestions.length-1){qIndex++;renderQuestion()}else{finishQuiz()}};
+function finishQuiz(){const pct=Math.round(score/currentQuestions.length*100),stats=getStats();stats.tests.unshift({title:$("#quizTitle").textContent,score,total:currentQuestions.length,pct,date:new Date().toLocaleDateString("tr-TR")});stats.tests=stats.tests.slice(0,25);saveStats(stats);$("#quizBody").innerHTML=`<div class="visual-stage"><div><strong>${score}/${currentQuestions.length}</strong><small>Başarı oranı: %${pct}</small></div></div><h3>${pct===100?"Harika sonuç!":pct>=60?"Güzel ilerleme!":"Tekrar ederek güçlenebilirsin."}</h3><p class="lesson-body">${currentQuestions.length} sorudan ${score} tanesini doğru yaptın. Açıklamaları tekrar inceleyip testi yeniden çözebilirsin.</p>`;$("#feedback").textContent="Sonucun ilerleme paneline kaydedildi.";$("#checkAnswer").textContent="Kapat";$("#checkAnswer").onclick=()=>{$("#quizDialog").close();renderProgress()}}
+$("#closeQuiz").onclick=()=>$("#quizDialog").close();
+function renderProgress(){const s=getStats(),tests=s.tests||[],correct=tests.reduce((n,t)=>n+t.score,0),best=tests.length?Math.max(...tests.map(t=>t.pct)):0;$("#testsDone").textContent=tests.length;$("#correctTotal").textContent=correct;$("#bestScore").textContent="%"+best;$("#history").innerHTML=tests.length?tests.slice(0,8).map(t=>`<p>• <b>${t.title}</b> — ${t.score}/${t.total} (%${t.pct}) <small> · ${t.date}</small></p>`).join(""):"Henüz test çözmedin. Bir konu seçerek başlayabilirsin."}
+$("#gradeSelect").onchange=e=>{grade=e.target.value;renderLessons();const p=getStats().profile;if(p){p.grade=grade;saveStats(getStats())}};
+$("#search").oninput=renderLessons;
+$("#mixedTest").onclick=()=>{const pool=[];for(const s of subjects){const l=DERSNET_CONTENT[grade][s][Math.floor(Math.random()*3)];pool.push(...l.questions.map(q=>({...q,title:l.title,sub:s}))) }const mixed=pool.sort(()=>Math.random()-.5).slice(0,10);startQuiz(mixed,`${grade}. sınıf karışık deneme`,"5 dersten 10 soru")};
+$("#resetProgress").onclick=()=>{if(confirm("Test geçmişini silmek istediğine emin misin?")){const s=getStats();s.tests=[];saveStats(s);renderProgress()}};
+$("#year").textContent=new Date().getFullYear();
+$("#profileBtn").onclick=()=>{const p=getStats().profile;if(p){$("#profileName").value=p.name;$("#profileGrade").value=p.grade}$("#profileDialog").showModal()};
+$("#closeProfile").onclick=()=>$("#profileDialog").close();
+$("#profileForm").onsubmit=e=>{e.preventDefault();const s=getStats();s.profile={name:$("#profileName").value.trim(),grade:$("#profileGrade").value};saveStats(s);grade=s.profile.grade;$("#gradeSelect").value=grade;$("#profileBtn").textContent=s.profile.name+" · Profil";renderLessons();$("#profileDialog").close()};
+const fmt=n=>new Intl.NumberFormat("tr-TR",{maximumFractionDigits:8}).format(n);
+function arithmetic(src){let t=src.replace(/,/g,".").replace(/[×x]/gi,"*").replace(/÷/g,"/").replace(/−/g,"-").trim();if(!/^[0-9+*/().%\s-]+$/.test(t)||!/[0-9]/.test(t))return null;let i=0;function ws(){while(t[i]===" ")i++}function atom(){ws();if(t[i]==="-"){i++;return -atom()}if(t[i]==="+"){i++;return atom()}if(t[i]==="("){i++;let v=expr();ws();if(t[i++]!==")")throw 0;return v}let st=i;while(i<t.length&&/[0-9.]/.test(t[i]))i++;if(st===i)throw 0;return Number(t.slice(st,i))}function pow(){let v=atom();ws();if(t[i]==="^"){i++;v=Math.pow(v,pow())}return v}function term(){let v=pow();while(1){ws();let op=t[i];if(!["*","/","%"].includes(op))break;i++;let r=pow();if((op==="/"||op==="%")&&r===0)throw 0;v=op==="*"?v*r:op==="/"?v/r:v%r}return v}function expr(){let v=term();while(1){ws();let op=t[i];if(op!=="+"&&op!=="-")break;i++;let r=term();v=op==="+"?v+r:v-r}return v}try{let v=expr();ws();return i===t.length&&Number.isFinite(v)?v:null}catch{return null}}
+function addMsg(text,kind){const d=document.createElement("div");d.className="bubble "+kind;d.textContent=text;$("#messages").append(d);$("#messages").scrollTop=$("#messages").scrollHeight}
+$("#chatForm").onsubmit=e=>{e.preventDefault();let q=$("#chatInput").value.trim();if(!q)return;addMsg(q,"user");$("#chatInput").value="";let n=arithmetic(q);if(n!==null){addMsg("Adım adım çözüm:\n1. İşlemde önce parantezler değerlendirilir.\n2. Çarpma, bölme ve üs işlemleri toplama/çıkarmadan önce yapılır.\n3. Sonuç: "+fmt(n)+"\n\nNot: Bu araç temel sayısal ifadeleri hesaplar; uzun metinli problemleri henüz anlayamaz.","bot");return}let found=[];for(const g of Object.keys(DERSNET_CONTENT))for(const s of subjects)for(const l of DERSNET_CONTENT[g][s])if((l.title+" "+l.desc+" "+l.lesson).toLocaleLowerCase("tr").includes(q.toLocaleLowerCase("tr")))found.push(`${g}. sınıf ${s}: ${l.title}\n${l.desc}\n${l.lesson}`);if(found.length)addMsg("Kütüphanede bulduğum içerik:\n"+found.slice(0,2).join("\n\n"),"bot");else addMsg("Bu sürümde gerçek bir çevrim içi yapay zekâ bağlı değil. Matematik işlemlerini çözebilirim veya ders kütüphanesinde konu arayabilirim. Uzun metinli sorular için gerçek AI sunucusu eklenmesi gerekir.","bot")};
+renderTabs();renderLessons();renderProgress();const profile=getStats().profile;if(profile){grade=profile.grade;$("#gradeSelect").value=grade;$("#profileBtn").textContent=profile.name+" · Profil";renderLessons()}
+'''
+(outdir/"app.js").write_text(app,encoding="utf-8")
+
+readme = """# Ders Net Ultimate
+
+5, 6, 7 ve 8. sınıflar için statik eğitim platformu.
+
+## İçindekiler
+- 4 sınıf seviyesi
+- Matematik, Türkçe, Fen Bilimleri, Sosyal Bilgiler ve İngilizce
+- Her sınıf ve ders için 3 konu anlatım kartı
+- Her konu kartında 3 çoktan seçmeli soru ve açıklamalı geri bildirim
+- 10 soruluk karışık deneme
+- Yerel ilerleme takibi (localStorage)
+- Tarayıcı içi demo profil
+- Temel matematik işlem yardımcısı
+- Mobil uyumlu tasarım
+
+## Çalıştırma
+`index.html` dosyasını aç veya GitHub Pages ile yayınla. `content.js` dosyası konu ve soru bankasını içerir; üç dosyanın da aynı klasörde olması gerekir.
+
+## Video ve yapay zekâ hakkında
+Bu sürümde YouTube'a yönlendiren video arama bağlantıları yoktur. Konu anlatımları site içinde metin ve etkileşimli slaytlar olarak gösterilir. Gerçek video dosyalarını telif/izin olmadan kopyalayıp siteye koymak doğru değildir. Kendi videoların veya kullanım izni olan MP4 dosyaları sağlanırsa HTML5 video oynatıcıya eklenebilir.
+
+Asistan çevrim dışı çalışan sınırlı bir yardımcıdır; temel matematik ifadelerini hesaplar ve içerik kütüphanesinde arama yapar. Genel amaçlı üretken AI değildir. Gerçek AI için güvenli backend gerekir; API anahtarını asla `app.js` içine koyma.
+
+Profil ve ilerleme yalnızca kullanıcının mevcut tarayıcısında saklanır. Gerçek kullanıcı doğrulaması ve bulut senkronizasyonu yoktur.
+
+## GitHub Pages
+1. GitHub'da `ders-net` adlı public repo oluştur.
+2. Bu klasördeki `index.html`, `styles.css`, `content.js`, `app.js`, `README.md` dosyalarını repo köküne yükle.
+3. Settings → Pages → Deploy from a branch → `main` → `/ (root)` → Save.
+"""
+(outdir/"README.md").write_text(readme,encoding="utf-8")
+
+zipout="/mnt/data/ders-net-ultimate.zip"
+with zipfile.ZipFile(zipout,"w",zipfile.ZIP_DEFLATED) as z:
+    for p in outdir.iterdir():
+        z.write(p,arcname=p.name)
+print(zipout, os.path.getsize(zipout), "content bytes",len(content_js))
