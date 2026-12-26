@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a35">
+  <meta name="description" content="Ders Net — 5, 6, 7 ve 8. sınıflar için konu anlatımları, testler ve çalışma takibi.">
+  <title>Ders Net | Öğren, çöz, ilerle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Ders Net ana sayfa">
+      <span class="brand-mark">D<span>n</span></span>
+      <span class="brand-name">ders<span>net</span><small>ÖĞREN • ÇÖZ • İLERLE</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Ana menü">
+      <a href="#siniflar">Sınıflar</a><a href="#testler">Testler</a><a href="#videolar">Konu videoları</a>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menüyü aç">☰</button>
+    <a class="top-cta" href="#testler">Hemen çalış <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> 5, 6, 7 VE 8. SINIFLAR İÇİN</div>
+        <h1>Bugün öğren.<br><span>Yarına hazır ol.</span></h1>
+        <p>Derslerini daha anlaşılır konu anlatımları ve seviyene uygun testlerle güçlendir. Küçük adımlar, büyük başarılar!</p>
+        <div class="hero-actions"><a class="button button-primary" href="#siniflar">Sınıfını seç <b>→</b></a><a class="text-link" href="#testler">Testleri keşfet <span>↗</span></a></div>
+        <div class="hero-proof"><div class="avatar-stack"><i>✦</i><i>✓</i><i>★</i></div><span><b>Planlı çalış,</b> gelişimini kendin takip et.</span></div>
+      </div>
+      <div class="hero-visual" aria-label="Ders çalışma illüstrasyonu">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="study-card main-study">
+          <div class="study-top"><span class="mini-icon">✎</span><span class="live-tag">ÇALIŞMA MODU</span></div>
+          <div class="study-title">Bugünün hedefi</div><div class="study-sub">Bir konu, birkaç soru. Hepsi bu kadar.</div>
+          <div class="progress-label"><span>İlerleme</span><b>75%</b></div><div class="progress-track"><i></i></div>
+          <div class="study-bottom"><span>✦ İstikrarlı ol</span><span>↗</span></div>
+        </div>
+        <div class="float-card float-grade"><span class="float-icon purple">✦</span><div><b>4 sınıf seviyesi</b><small>5. sınıftan 8. sınıfa</small></div></div>
+        <div class="float-card float-test"><span class="float-icon mint">✓</span><div><b>Mini testler</b><small>Hemen kendini dene</small></div></div>
+        <div class="hero-spark spark-one">✳</div><div class="hero-spark spark-two">✦</div>
+      </div>
+    </section>
+
+    <section class="stats-strip">
+      <div><b>4</b><span>Farklı sınıf seviyesi</span></div><div><b>5+</b><span>Ders kategorisi</span></div><div><b>∞</b><span>Öğrenme fırsatı</span></div>
+      <p>Her gün biraz daha ileri.</p>
+    </section>
+
+    <section class="section" id="siniflar">
+      <div class="section-heading"><div><div class="eyebrow muted">İLK ADIM</div><h2>Sınıfını seç, <span>başlayalım.</span></h2><p>Sana uygun içerikleri görmek için sınıf seviyeni seç.</p></div><span class="section-count">01 / 03</span></div>
+      <div class="grade-grid" id="gradeGrid">
+        <button class="grade-card active" data-grade="5"><span class="grade-number">05</span><span class="grade-label">5. Sınıf</span><small>Temellerini sağlamlaştır</small><span class="grade-arrow">↗</span></button>
+        <button class="grade-card" data-grade="6"><span class="grade-number">06</span><span class="grade-label">6. Sınıf</span><small>Bilgini bir üst seviyeye taşı</small><span class="grade-arrow">↗</span></button>
+        <button class="grade-card" data-grade="7"><span class="grade-number">07</span><span class="grade-label">7. Sınıf</span><small>Konuları pekiştir, pratik yap</small><span class="grade-arrow">↗</span></button>
+        <button class="grade-card" data-grade="8"><span class="grade-number">08</span><span class="grade-label">8. Sınıf</span><small>LGS yolunda düzenli ilerle</small><span class="grade-arrow">↗</span></button>
+      </div>
+    </section>
+
+    <section class="section learning-section" id="testler">
+      <div class="section-heading"><div><div class="eyebrow muted">KENDİNİ DENE</div><h2><span id="selectedGradeTitle">5. sınıf</span> testleri</h2><p>Dersini seç, soruları çöz ve sonucunu anında gör.</p></div><span class="section-count">02 / 03</span></div>
+      <div class="toolbar">
+        <div class="subject-tabs" id="subjectTabs" role="tablist" aria-label="Ders seçimi">
+          <button class="subject-tab active" data-subject="Matematik">Matematik</button>
+          <button class="subject-tab" data-subject="Türkçe">Türkçe</button>
+          <button class="subject-tab" data-subject="Fen Bilimleri">Fen Bilimleri</button>
+          <button class="subject-tab" data-subject="Sosyal Bilgiler">Sosyal Bilgiler</button>
+          <button class="subject-tab" data-subject="İngilizce">İngilizce</button>
+        </div>
+        <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Konu ara..." aria-label="Konu ara"></label>
+      </div>
+      <div class="content-grid" id="testGrid"></div>
+      <div class="empty-state hidden" id="emptyState">Bu aramayla eşleşen konu bulunamadı. Başka bir kelime deneyebilirsin.</div>
+    </section>
+
+    <section class="video-section" id="videolar">
+      <div class="video-copy"><div class="eyebrow">İZLE VE ÖĞREN</div><h2>Anlamadığın konu<br><span>kalmasın.</span></h2><p>Konu anlatım videolarıyla konuları adım adım tekrar et. Video bağlantıları YouTube'da ilgili konu aramasını açar.</p><a class="button button-light" id="allVideosLink" href="https://www.youtube.com/results?search_query=5+s%C4%B1n%C4%B1f+matematik+konu+anlat%C4%B1m%C4%B1" target="_blank" rel="noopener">Videoları keşfet ↗</a></div>
+      <div class="video-feature"><div class="video-screen"><div class="screen-grid"></div><div class="play-button">▶</div><span class="screen-label">KONU ANLATIMI</span></div><div class="video-caption"><span class="video-badge">▶ VİDEO</span><div><b id="videoFeatureTitle">Matematik konu anlatımları</b><small>Seviyene uygun tekrar zamanı</small></div><span class="caption-arrow">↗</span></div></div>
+    </section>
+
+    <section class="section study-tip">
+      <div class="tip-icon">✦</div><div><div class="eyebrow muted">DERS NET'TEN KÜÇÜK BİR ÖNERİ</div><h3>Az ama düzenli çalışmak, çok ama düzensiz çalışmaktan iyidir.</h3><p>Bir konu seç, dikkatini ver, ardından birkaç soru çöz. Gelişimini zamanla fark edeceksin.</p></div>
+    </section>
+  </main>
+
+  <footer class="footer"><a class="brand footer-brand" href="#"><span class="brand-mark">D<span>n</span></span><span class="brand-name">ders<span>net</span><small>ÖĞREN • ÇÖZ • İLERLE</small></span></a><p>Öğrenmek, her gün atılan güzel bir adımdır.</p><span>© <span id="year"></span> Ders Net</span></footer>
+
+  <dialog class="quiz-dialog" id="quizDialog">
+    <div class="quiz-header"><div><span class="eyebrow muted">MİNİ TEST</span><h3 id="quizTitle">Matematik testi</h3></div><button class="close-dialog" id="closeQuiz" aria-label="Testi kapat">×</button></div>
+    <div class="quiz-progress"><span id="quizProgressText">1 / 3</span><div class="progress-track"><i id="quizProgressBar"></i></div></div>
+    <div id="quizBody"></div>
+    <div class="quiz-footer"><span id="quizFeedback" aria-live="polite"></span><button class="button button-primary" id="nextQuestion" disabled>Kontrol et <b>→</b></button></div>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
