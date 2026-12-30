@@ -23,12 +23,3 @@
 
 ## İçerik notu
 Bu sürüm örnek mini test sorularıyla çalışır. Video düğmeleri YouTube'da ilgili sınıf ve konu için arama açar; belirli bir video veya kanalın varlığını garanti etmez. Müfredat ve soru içeriklerini öğretmen kontrolünden geçirerek genişletebilirsin.
-
-
-## Yeni sürüm notları
-- Kayıt/profil penceresi demo amaçlıdır. Yalnızca ad ve e-posta tarayıcıdaki localStorage alanında tutulur; parola alınmaz. Bu gerçek kullanıcı doğrulama sistemi değildir.
-- Ders Net Asistan temel matematik ifadelerini tarayıcı içinde hesaplar. Genel amaçlı bir yapay zekâ değildir.
-- Gerçek üyelik için Firebase Authentication veya Supabase Auth gibi bir kimlik doğrulama servisi; gerçek AI için de API anahtarını tarayıcıdan gizleyen bir backend gerekir. GitHub Pages yalnızca statik site barındırır. API anahtarını `app.js` içine kesinlikle koyma.
-
-## Gerçek yapay zekâ bağlantısı
-Bu projede güvenli AI sunucusu henüz kurulmamıştır. Bunu tamamlamak için bir backend (ör. ayrı bir sunucu/Function) kurulmalı, AI sağlayıcısının anahtarı sunucuda gizli ortam değişkeni olarak tutulmalı ve ön yüz yalnızca bu sunucuya istek göndermelidir. Anahtar veya parola GitHub deposuna yüklenmemelidir.

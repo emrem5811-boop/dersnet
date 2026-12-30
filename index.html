@@ -22,7 +22,7 @@
       <a href="#siniflar">Sınıflar</a><a href="#testler">Testler</a><a href="#videolar">Konu videoları</a>
     </nav>
     <button class="menu-toggle" id="menuToggle" aria-label="Menüyü aç">☰</button>
-    <div class="header-actions"><button class="account-button" id="accountButton">Giriş yap</button><a class="top-cta" href="#testler">Hemen çalış <span>↗</span></a></div>
+    <a class="top-cta" href="#testler">Hemen çalış <span>↗</span></a>
   </header>
 
   <main>
@@ -79,11 +79,6 @@
       <div class="empty-state hidden" id="emptyState">Bu aramayla eşleşen konu bulunamadı. Başka bir kelime deneyebilirsin.</div>
     </section>
 
-    <section class="section ai-section" id="asistan">
-      <div class="ai-intro"><div class="eyebrow muted">DERS NET ASİSTAN</div><h2>Sorunu yaz,<br><span>birlikte çözelim.</span></h2><p>Matematik işlemlerini adım adım çözebilen akıllı yardımcı. Diğer derslerde de soru yazıp açıklama isteyebilirsin. Bu GitHub Pages sürümünde genel amaçlı yapay zekâ bağlantısı henüz etkin değil.</p><div class="ai-notice">ℹ️ Şimdilik matematik işlem çözücü demo olarak çalışır. Gerçek yapay zekâ için güvenli bir sunucu bağlantısı gerekir.</div></div>
-      <div class="chat-panel"><div class="chat-top"><div class="ai-avatar">✦</div><div><b>Ders Net Asistan</b><small><span class="online-dot"></span> Matematik yardımcısı hazır</small></div><span class="chat-label">DEMO</span></div><div class="chat-messages" id="chatMessages"><div class="chat-message assistant-message">Merhaba! 👋 Bir matematik işlemi yazabilirsin. Örneğin: <b>(24 + 16) ÷ 5</b><br>İşlemi adım adım açıklamaya çalışırım.</div></div><form class="chat-form" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Örn. 125 × 8 + 40" aria-label="Asistana soru yaz"><button type="submit" aria-label="Gönder">➤</button></form><div class="chat-footnote">Önemli: Kişisel bilgilerini veya şifrelerini sohbete yazma.</div></div>
-    </section>
-
     <section class="video-section" id="videolar">
       <div class="video-copy"><div class="eyebrow">İZLE VE ÖĞREN</div><h2>Anlamadığın konu<br><span>kalmasın.</span></h2><p>Konu anlatım videolarıyla konuları adım adım tekrar et. Video bağlantıları YouTube'da ilgili konu aramasını açar.</p><a class="button button-light" id="allVideosLink" href="https://www.youtube.com/results?search_query=5+s%C4%B1n%C4%B1f+matematik+konu+anlat%C4%B1m%C4%B1" target="_blank" rel="noopener">Videoları keşfet ↗</a></div>
       <div class="video-feature"><div class="video-screen"><div class="screen-grid"></div><div class="play-button">▶</div><span class="screen-label">KONU ANLATIMI</span></div><div class="video-caption"><span class="video-badge">▶ VİDEO</span><div><b id="videoFeatureTitle">Matematik konu anlatımları</b><small>Seviyene uygun tekrar zamanı</small></div><span class="caption-arrow">↗</span></div></div>
@@ -95,13 +90,6 @@
   </main>
 
   <footer class="footer"><a class="brand footer-brand" href="#"><span class="brand-mark">D<span>n</span></span><span class="brand-name">ders<span>net</span><small>ÖĞREN • ÇÖZ • İLERLE</small></span></a><p>Öğrenmek, her gün atılan güzel bir adımdır.</p><span>© <span id="year"></span> Ders Net</span></footer>
-
-  <dialog class="account-dialog" id="accountDialog">
-    <div class="quiz-header"><div><span class="eyebrow muted">DERS NET HESABI</span><h3 id="accountTitle">Hesap oluştur</h3></div><button class="close-dialog" id="closeAccount" aria-label="Kapat">×</button></div>
-    <p class="account-explain">Bu sürümde profil bilgisi yalnızca bu tarayıcıda demo amaçlı saklanır. Gerçek ve güvenli üyelik sistemi henüz bağlı değildir.</p>
-    <form id="accountForm" class="account-form"><label>Adın<input id="accountName" required maxlength="40" placeholder="Adını yaz"></label><label>E-posta<input id="accountEmail" type="email" required placeholder="ornek@mail.com"></label><button class="button button-primary" type="submit">Demo profili oluştur <b>→</b></button></form>
-    <div class="account-actions"><button id="clearAccount" type="button">Bu cihazdaki demo profili sil</button></div>
-  </dialog>
 
   <dialog class="quiz-dialog" id="quizDialog">
     <div class="quiz-header"><div><span class="eyebrow muted">MİNİ TEST</span><h3 id="quizTitle">Matematik testi</h3></div><button class="close-dialog" id="closeQuiz" aria-label="Testi kapat">×</button></div>
